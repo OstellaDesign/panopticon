@@ -15,6 +15,8 @@
 
 class QLabel;
 class QTimer;
+class QBoxLayout;
+class QFrame;
 class QGridLayout;
 class QScrollArea;
 
@@ -91,6 +93,8 @@ private:
 
     // Network card
     Armistice::ArmisticeCard* m_cardNet = nullptr;
+    QBoxLayout* m_netMetrics = nullptr;
+    QFrame* m_netSeparator = nullptr;
     QLabel* m_lblNetUp   = nullptr;
     QLabel* m_lblNetDown = nullptr;
     QLabel* m_lblNetTot  = nullptr;

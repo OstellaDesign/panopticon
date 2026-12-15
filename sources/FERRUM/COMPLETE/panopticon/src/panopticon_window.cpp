@@ -472,12 +472,21 @@ void PanopticonWindow::buildCards(QGridLayout* grid) {
     m_cardNet = new ArmisticeCard("NETWORK", 400);
     m_lblNetUp   = m_cardNet->addRow("UPLINK",   "0 B/s");
     m_lblNetDown = m_cardNet->addRow("DOWNLINK", "0 B/s");
-    auto* sep = new QFrame;
-    sep->setFixedHeight(1);
-    sep->setStyleSheet("background-color: rgba(255,255,255,0.05); border: none; margin: 15px 0;");
-    m_cardNet->contentLayout()->addWidget(sep);
     m_lblNetTot = m_cardNet->addRow("LIFETIME I/O", "0 GB");
-    m_cardNet->contentLayout()->addStretch();
+    auto* netContent = m_cardNet->contentLayout();
+    m_netMetrics = new QBoxLayout(QBoxLayout::TopToBottom);
+    m_netMetrics->setSpacing(netContent->spacing());
+    for (auto* value : {m_lblNetUp, m_lblNetDown, m_lblNetTot}) {
+        auto* row = value->parentWidget();
+        netContent->removeWidget(row);
+        m_netMetrics->addWidget(row);
+    }
+    m_netSeparator = new QFrame;
+    m_netSeparator->setFixedHeight(1);
+    m_netSeparator->setStyleSheet("background-color: rgba(255,255,255,0.05); border: none; margin: 15px 0;");
+    m_netMetrics->insertWidget(2, m_netSeparator);
+    netContent->addLayout(m_netMetrics);
+    netContent->addStretch();
     grid->addWidget(m_cardNet, 1, 1);
 
     // DISK (full-width row)
@@ -492,6 +501,19 @@ void PanopticonWindow::setGraphicsCardVisible(bool visible) {
 
     m_cardGpu->setVisible(visible);
     m_cardGrid->removeWidget(m_cardNet);
+    m_netMetrics->setDirection(visible ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight);
+    m_netMetrics->setSpacing(visible ? m_cardNet->contentLayout()->spacing() : 18);
+    m_netSeparator->setVisible(visible);
+    for (auto* value : {m_lblNetUp, m_lblNetDown, m_lblNetTot}) {
+        auto* row = value->parentWidget();
+        auto* metric = static_cast<QBoxLayout*>(row->layout());
+        metric->setDirection(visible ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom);
+        metric->setSpacing(visible ? -1 : 4);
+        value->setAlignment(Qt::AlignVCenter | (visible ? Qt::AlignRight : Qt::AlignLeft));
+        m_netMetrics->setStretchFactor(row, visible ? 0 : (value == m_lblNetTot ? 2 : 1));
+    }
+    // Compact rows keep their natural height; spare height belongs below Storage.
+    m_cardGrid->setRowStretch(3, visible ? 0 : 1);
     if (visible) {
         m_cardGrid->addWidget(m_cardNet, 1, 1);
     } else {
