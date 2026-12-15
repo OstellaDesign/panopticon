@@ -242,10 +242,8 @@ PanopticonWindow::PanopticonWindow(QWidget* parent) : QMainWindow(parent) {
     connect(m_gpuProbe, &Panopticon::GpuProbeController::sampleReady,
             this, [this](const Panopticon::GpuSnapshot& gpu) {
         m_gpuHasSample = true;
-        if (m_cardGpu) {
-            m_cardGpu->show();
-            m_cardGpu->setToolTip(QString());
-        }
+        setGraphicsCardVisible(true);
+        m_cardGpu->setToolTip(QString());
         m_lblGpuName->setText(gpu.name);
         m_lblGpuLoad->setText(QString::number(int(gpu.loadPct)) + "%");
         m_lblGpuLoad->setStyleSheet(tintStyle(statusColor(gpu.loadPct)));
@@ -267,7 +265,7 @@ PanopticonWindow::PanopticonWindow(QWidget* parent) : QMainWindow(parent) {
         }
         m_lblGpuName->setText(QString("Unavailable -- retrying in %1 s")
                                   .arg(qMax(1, retryMs / 1000)));
-        if (misses >= 3 && m_cardGpu) m_cardGpu->hide();
+        if (misses >= 3) setGraphicsCardVisible(false);
     });
     m_gpuProbe->start();
 
@@ -347,10 +345,10 @@ void PanopticonWindow::buildUi() {
     content->setStyleSheet("background: transparent;");
     m_scroll->setWidget(content);
 
-    auto* grid = new QGridLayout(content);
-    grid->setContentsMargins(24, 24, 24, 24);
-    grid->setSpacing(18);
-    buildCards(grid);
+    m_cardGrid = new QGridLayout(content);
+    m_cardGrid->setContentsMargins(24, 24, 24, 24);
+    m_cardGrid->setSpacing(18);
+    buildCards(m_cardGrid);
 }
 
 // ── Sidebar: identity panel + host info + uptime + terminate ────────────
@@ -487,6 +485,18 @@ void PanopticonWindow::buildCards(QGridLayout* grid) {
     const auto disks = Panopticon::readDisks();
     for (const auto& v : disks) addStorageVolume(v.device);
     grid->addWidget(m_cardDisk, 2, 0, 1, 2);
+}
+
+void PanopticonWindow::setGraphicsCardVisible(bool visible) {
+    if (m_cardGpu->isHidden() == !visible) return;
+
+    m_cardGpu->setVisible(visible);
+    m_cardGrid->removeWidget(m_cardNet);
+    if (visible) {
+        m_cardGrid->addWidget(m_cardNet, 1, 1);
+    } else {
+        m_cardGrid->addWidget(m_cardNet, 1, 0, 1, 2);
+    }
 }
 
 void PanopticonWindow::addStorageVolume(const QString& device) {

@@ -9,7 +9,7 @@ Save `panopticon.exe` to a writable folder and open it. Press **1** or choose **
 - **Processor and memory** show total CPU usage, per-core activity, a one-minute CPU history, and physical memory use.
 - **Storage and network** show capacity and usage by volume, plus upload and download rates and total transferred data.
 - **Top Processes** lists the five processes using the most CPU. **Host Details** shows the machine name and operating-system details.
-- **Graphics** uses the NVIDIA driver's `nvidia-smi.exe` when it is present in the Windows system directory. The other readings continue when GPU data is unavailable.
+- **Graphics** uses the NVIDIA driver's `nvidia-smi.exe` when it is present in the Windows system directory. With the Graphics card hidden, Network expands across that row and the other readings keep updating.
 
 The dashboard reads system information locally. Host Details and Top Processes can reveal machine or process names in a screenshot.
 

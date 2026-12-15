@@ -49,6 +49,7 @@ private:
     void buildUi();
     void buildSidebar(QLayout* parentLayout);
     void buildCards(QGridLayout* grid);
+    void setGraphicsCardVisible(bool visible);
     void addStorageVolume(const QString& device);
     void tick();   // 1Hz metric refresh
 
@@ -56,6 +57,7 @@ private:
     Toast*             m_toast    = nullptr;
     KeybindingOverlay* m_overlay  = nullptr;
     QScrollArea*       m_scroll   = nullptr;
+    QGridLayout*       m_cardGrid = nullptr;
     QTimer*            m_timer    = nullptr;
 
     // Sidebar labels (mutable)
