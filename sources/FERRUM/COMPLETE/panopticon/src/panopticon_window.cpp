@@ -364,7 +364,7 @@ void PanopticonWindow::buildSidebar(QLayout* parentLayout) {
     lay->addWidget(new Armistice::ArmisticeIdentityHeader("PANOPTICON", "CUSTOS"));
 
     auto* liveLayout = lay;
-    auto* hostFacts = new ArmisticeDisclosure("HOST DETAILS", "Operating system and architecture", colors.first);
+    auto* hostFacts = new ArmisticeDisclosure("HOST DETAILS", {}, colors.first);
     auto* hostBody = new QWidget;
     lay = new QVBoxLayout(hostBody);
     lay->setContentsMargins(0, 4, 0, 0);

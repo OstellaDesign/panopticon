@@ -4,12 +4,14 @@ PANOPTICON is a portable Windows dashboard for seeing what your computer is doin
 
 ## Running PANOPTICON
 
-Save `panopticon.exe` to a writable folder and open it. Press **1** or choose **Invoke Steward** on the launcher to open the dashboard. Press **F11** for full screen or **?** for keyboard shortcuts.
+[Download PANOPTICON for Windows x64](https://github.com/OstellaDesign/panopticon/releases/download/v0.1.0/panopticon.exe). Save the EXE to a writable folder and open it. Press **1** or choose **Invoke Steward** on the launcher to open the dashboard. Press **F11** for full screen or **?** for keyboard shortcuts.
+
+[Release notes, source archives, and checksums](https://github.com/OstellaDesign/panopticon/releases/tag/v0.1.0)
 
 - **Processor and memory** show total CPU usage, per-core activity, a one-minute CPU history, and physical memory use.
 - **Storage and network** show capacity and usage by volume, plus upload and download rates and total transferred data.
 - **Top Processes** lists the five processes using the most CPU. **Host Details** shows the machine name and operating-system details.
-- **Graphics** uses the NVIDIA driver's `nvidia-smi.exe` when it is present in the Windows system directory. With the Graphics card hidden, Network expands across that row and the other readings keep updating.
+- **Graphics** uses the NVIDIA driver's `nvidia-smi.exe` when it is present in the Windows system directory. When Graphics is unavailable, Network fits its three readings into one short row.
 
 The dashboard reads system information locally. Host Details and Top Processes can reveal machine or process names in a screenshot.
 
