@@ -115,13 +115,16 @@ void HistorySparkline::paintEvent(QPaintEvent*) {
 
     if (m_history.size() < 2) return;
 
-    // Build polyline.
-    const double dx = double(w - 2) / double(m_capacity - 1);
+    // Inset the trace so the newest point stays inside the frame.
+    const double inset = 4;
+    if (w <= 2 * inset || h <= 2 * inset) return;
+    const double bottom = h - inset;
+    const double dx = (w - 2 * inset) / (m_capacity - 1);
     QPolygonF line;
     line.reserve(m_history.size());
     for (int i = 0; i < m_history.size(); ++i) {
-        double x = 1.0 + dx * (m_capacity - m_history.size() + i);
-        double y = h - 2 - (m_history[i] / 100.0) * (h - 4);
+        double x = inset + dx * (m_capacity - m_history.size() + i);
+        double y = bottom - (m_history[i] / 100.0) * (h - 2 * inset);
         line << QPointF(x, y);
     }
 
@@ -131,8 +134,8 @@ void HistorySparkline::paintEvent(QPaintEvent*) {
     fill.setColorAt(0.0, QColor(topC.red(), topC.green(), topC.blue(), 70));
     fill.setColorAt(1.0, QColor(topC.red(), topC.green(), topC.blue(),  0));
     QPolygonF poly = line;
-    poly << QPointF(line.last().x(), h - 2)
-         << QPointF(line.first().x(), h - 2);
+    poly << QPointF(line.last().x(), bottom)
+         << QPointF(line.first().x(), bottom);
     p.setPen(Qt::NoPen);
     p.setBrush(fill);
     p.drawPolygon(poly);
@@ -325,6 +328,16 @@ void PanopticonWindow::buildUi() {
     // contentLayout() accessor rather than attaching a new QVBoxLayout
     // (which would silently orphan every widget we tried to add).
     auto* sidebar = new ArmisticeSidebar("CUSTOS", 292);
+    if (!prefersHighContrast()) {
+        const QColor rail(0x07, 0x06, 0x0a);
+        const QColor custos = identityColors("CUSTOS").first;
+        sidebar->setStyleSheet(QStringLiteral(
+            "ArmisticeSidebar { background: qradialgradient(cx:0.50, cy:0.08, radius:0.58,"
+            " fx:0.50, fy:0.08, stop:0 %1, stop:0.40 %2, stop:0.85 %3, stop:1 %3);"
+            " border:none; border-right:1px solid %4; }")
+            .arg(blend(rail, custos, 0.14).name(), blend(rail, custos, 0.04).name(),
+                 rail.name(), blend(rail, custos, 0.35).name()));
+    }
     auto* sLay = sidebar->contentLayout();
     sLay->setContentsMargins(28, 28, 28, 24);
     sLay->setSpacing(12);
@@ -348,6 +361,8 @@ void PanopticonWindow::buildUi() {
     m_cardGrid = new QGridLayout(content);
     m_cardGrid->setContentsMargins(24, 24, 24, 24);
     m_cardGrid->setSpacing(18);
+    m_cardGrid->setColumnStretch(0, 1);
+    m_cardGrid->setColumnStretch(1, 1);
     buildCards(m_cardGrid);
 }
 
@@ -398,7 +413,7 @@ void PanopticonWindow::buildSidebar(QLayout* parentLayout) {
     lay->addSpacing(14);
 
     // CPU HISTORY -- rolling 60s line graph
-    lay->addWidget(new ArmisticeSectionLabel("CPU HISTORY"));
+    lay->addWidget(new ArmisticeSectionLabel("CPU HISTORY · 60 S"));
     m_cpuHistory = new HistorySparkline;
     lay->addWidget(m_cpuHistory);
 
@@ -417,7 +432,7 @@ void PanopticonWindow::buildSidebar(QLayout* parentLayout) {
     lay->addStretch();
 
     auto* btnQuit = new QPushButton("CLOSE MONITOR");
-    btnQuit->setStyleSheet(ghostButtonCss(Theme::ACCENT));
+    btnQuit->setStyleSheet(ghostButtonCss(colors.first));
     btnQuit->setCursor(Qt::PointingHandCursor);
     connect(btnQuit, &QPushButton::clicked, this, &QMainWindow::close);
     lay->addWidget(btnQuit);
@@ -430,9 +445,16 @@ void PanopticonWindow::buildSidebar(QLayout* parentLayout) {
 // cards (MEMORY, NETWORK) had visibly more line-height than their
 // siblings (PROCESSOR, GRAPHICS), throwing off cross-card alignment.
 void PanopticonWindow::buildCards(QGridLayout* grid) {
+    // Preserve room for both columns when Windows reports long device names or I/O totals.
+    auto wrapValue = [](QLabel* label) {
+        label->setWordWrap(true);
+        label->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    };
+
     // CPU
     m_cardCpu = new ArmisticeCard("PROCESSOR", 100);
     m_lblCpuName = m_cardCpu->addRow("MODEL",        "Loading...");
+    wrapValue(m_lblCpuName);
     m_lblCpuLoad = m_cardCpu->addRow("GLOBAL LOAD",  "0%");
     m_lblCpuFreq = m_cardCpu->addRow("FREQUENCY",    "0 MHz");
     auto* coreLbl = new ArmisticeSectionLabel("CORE TOPOLOGY");
@@ -458,8 +480,10 @@ void PanopticonWindow::buildCards(QGridLayout* grid) {
     // GPU (always build the card; hide if unavailable after first tick)
     m_cardGpu = new ArmisticeCard("GRAPHICS", 300);
     m_lblGpuName = m_cardGpu->addRow("MODEL",          "Detecting...");
+    wrapValue(m_lblGpuName);
     m_lblGpuLoad = m_cardGpu->addRow("CORE LOAD",      "0%");
     m_lblGpuMem  = m_cardGpu->addRow("VRAM ALLOCATED", "0 MB");
+    wrapValue(m_lblGpuMem);
     m_lblGpuTemp = m_cardGpu->addRow("THERMALS",       "0 \u00B0C");
     {
         auto pair = m_cardGpu->addProgressBar("VRAM UTILIZATION");
@@ -473,6 +497,7 @@ void PanopticonWindow::buildCards(QGridLayout* grid) {
     m_lblNetUp   = m_cardNet->addRow("UPLINK",   "0 B/s");
     m_lblNetDown = m_cardNet->addRow("DOWNLINK", "0 B/s");
     m_lblNetTot = m_cardNet->addRow("LIFETIME I/O", "0 GB");
+    wrapValue(m_lblNetTot);
     auto* netContent = m_cardNet->contentLayout();
     m_netMetrics = new QBoxLayout(QBoxLayout::TopToBottom);
     m_netMetrics->setSpacing(netContent->spacing());
@@ -582,9 +607,9 @@ void PanopticonWindow::tick() {
     const auto net = readNet();
     m_lblNetUp  ->setText(bytesToHuman(net.upBps)   + "/s");
     m_lblNetDown->setText(bytesToHuman(net.downBps) + "/s");
-    m_lblNetTot ->setText(QString("TX: %1  |  RX: %2")
-        .arg(bytesToHuman(double(net.bytesSent)))
-        .arg(bytesToHuman(double(net.bytesRecv))));
+    const QString sent = bytesToHuman(double(net.bytesSent)).replace(u' ', QChar::Nbsp);
+    const QString received = bytesToHuman(double(net.bytesRecv)).replace(u' ', QChar::Nbsp);
+    m_lblNetTot->setText(QStringLiteral("TX:\u00A0%1    RX:\u00A0%2").arg(sent, received));
 
     // Disks
     const auto disks = readDisks();
