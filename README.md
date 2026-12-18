@@ -19,6 +19,12 @@ The dashboard reads system information locally. Host Details and Top Processes c
 
 See the [Windows build guide](build.md) for the static Qt SDK, portable build, and tests.
 
+## Gradus identity
+
+PANOPTICON carries the Gradus identity **CUSTOS (The Steward)**. It keeps watch over system activity and brings the readings together in one dashboard.
+
+[Explore the Gradus identities](https://github.com/OstellaDesign#gradus-identities)
+
 ## About this project
 
 I’m a graphic designer by trade. I build software for fun in my spare time, and this is a hobby project I vibe-coded with AI assistance. I’m learning as I go, so expect the occasional bug or rough edge. Give it a try on your own setup before relying on it for important work. Bug reports and constructive feedback are welcome, and I’ll get to them as time allows.
