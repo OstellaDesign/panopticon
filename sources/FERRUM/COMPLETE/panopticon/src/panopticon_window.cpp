@@ -47,7 +47,7 @@ static QColor statusColor(double pct) {
 
 static QString tintStyle(const QColor& c, int pt = 13) {
     return QString(
-        "color: %1; font-family: 'JetBrains Mono', monospace; "
+        "color: %1; font-family: 'JetBrains Mono', 'Consolas', monospace; "
         "font-weight: bold; font-size: %2px; border: none; background: transparent;")
         .arg(c.name()).arg(pt);
 }
@@ -171,7 +171,7 @@ void ProcessTable::setRows(const QList<QStringList>& rows) {
 void ProcessTable::paintEvent(QPaintEvent*) {
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
-    QFont mono("JetBrains Mono");
+    QFont mono(QStringList{QStringLiteral("JetBrains Mono"), QStringLiteral("Consolas")});
     mono.setPixelSize(11);
     p.setFont(mono);
 
@@ -388,7 +388,7 @@ void PanopticonWindow::buildSidebar(QLayout* parentLayout) {
         lay->addWidget(new ArmisticeSectionLabel(title));
         auto* v = new QLabel(val);
         v->setStyleSheet(QString(
-            "color: %1; font-family: 'JetBrains Mono', monospace; font-size: 12px; "
+            "color: %1; font-family: 'JetBrains Mono', 'Consolas', monospace; font-size: 12px; "
             "border: none; background: transparent;").arg(Theme::TEXT.name()));
         v->setWordWrap(true);
         lay->addWidget(v);
@@ -558,7 +558,7 @@ void PanopticonWindow::addStorageVolume(const QString& device) {
         "font-weight: bold; letter-spacing: 1px;").arg(Theme::TEXT.name()));
     auto* lblStat = new QLabel("--");
     lblStat->setStyleSheet(QString(
-        "color: %1; font-family: 'JetBrains Mono', monospace; font-size: 11px;")
+        "color: %1; font-family: 'JetBrains Mono', 'Consolas', monospace; font-size: 11px;")
         .arg(Theme::DIM.name()));
     lblStat->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     lay->addWidget(lblDev);

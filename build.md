@@ -37,3 +37,7 @@ ctest --test-dir build/onefile --output-on-failure --no-tests=error
 The EXTERNAL profile uses the bundled UI assets. The static build produces `build/onefile/panopticon.exe`. Run it from a writable folder for portable settings and logs.
 
 PANOPTICON reads system counters through Windows. NVIDIA telemetry uses the driver's `nvidia-smi.exe` in the Windows system directory when present.
+
+## Desktop fonts and testing
+
+The executable includes Inter, Cinzel Bold and JetBrains Mono Regular. Their SIL Open Font License notices are in [the font directory](sources/FERRUM/CORE/resources/fonts). The Windows icon is embedded in the executable. Keep `ARMISTICE_QA_HOOKS=OFF` for distribution. Local developers can enable it for automated captures and interaction tests.
