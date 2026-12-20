@@ -55,15 +55,8 @@ int main(int argc, char* argv[])
 
     const QString lat = Armistice::resolveIdentityLat("CUSTOS");
 
-    auto* launcher = new PanopticonLauncher(lat);
-
-    QObject::connect(launcher, &ArmisticeLauncher::launched,
-        [](const QString& /*filepath*/) {
-            auto* w = new PanopticonWindow;
-            w->setAttribute(Qt::WA_DeleteOnClose);   // free window + child tree on close (QA-swarm leak)
-            w->show();
-        });
-
-    launcher->show();
-    return app.exec();
+    PanopticonLauncher launcher(lat);
+    return Armistice::runApp(launcher, [](const QString&) {
+        return new PanopticonWindow;
+    });
 }

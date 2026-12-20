@@ -229,7 +229,7 @@ PanopticonWindow::PanopticonWindow(QWidget* parent) : QMainWindow(parent) {
     // Width: sidebar 320 + 2 cards (~420 each) + gaps + margins.
     // Height: title bar + 2 card rows (~290 each) + disk row (~150) + gaps.
     applyWindowPreset(this, WindowPreset::Standard);
-    armisticeFramelessSetup(this);
+    armisticeFramelessSetup(this, WindowKey::CloseX);
     setStatusBar(nullptr);
     setStyleSheet(QString(
         "QMainWindow { background-color: %1; }"
@@ -307,16 +307,6 @@ void PanopticonWindow::buildUi() {
 
     m_titleBar = new ArmisticeTitleBar(this, "PANOPTICON", "CUSTOS");
     root->addWidget(m_titleBar);
-    connect(m_titleBar, &ArmisticeTitleBar::minimizeClicked, this, [this]() {
-        ArmisticeAnim::minimize(this);
-    });
-    connect(m_titleBar, &ArmisticeTitleBar::maximizeClicked, this, [this]() {
-        if (isMaximized()) ArmisticeAnim::unmaximize(this);
-        else               ArmisticeAnim::maximize(this);
-    });
-    connect(m_titleBar, &ArmisticeTitleBar::closeClicked, this, [this]() {
-        ArmisticeAnim::closeFade(this);   // fade-to-void, mirror of minimize
-    });
 
     auto* body = new QWidget;
     root->addWidget(body, 1);
