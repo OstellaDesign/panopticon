@@ -8,6 +8,7 @@
  * AUTHOR: Star Seeker
  */
 
+#include "armistice/armistice_studio_style.h"
 #include <QSet>
 #include "panopticon_window.h"
 #include "gpu_probe_controller.h"
@@ -370,7 +371,7 @@ void PanopticonWindow::buildSidebar(QLayout* parentLayout) {
     lay->addWidget(new Armistice::ArmisticeIdentityHeader("PANOPTICON", "CUSTOS"));
 
     auto* liveLayout = lay;
-    auto* hostFacts = new ArmisticeDisclosure("HOST DETAILS", {}, colors.first);
+    auto* hostFacts = new ArmisticeDisclosure("Host details", {}, colors.first);
     auto* hostBody = new QWidget;
     lay = new QVBoxLayout(hostBody);
     lay->setContentsMargins(0, 4, 0, 0);
@@ -422,8 +423,8 @@ void PanopticonWindow::buildSidebar(QLayout* parentLayout) {
     // terminate button carry the visual weight at the bottom on its own.
     lay->addStretch();
 
-    auto* btnQuit = new QPushButton("CLOSE MONITOR");
-    btnQuit->setStyleSheet(ghostButtonCss(colors.first));
+    auto* btnQuit = new QPushButton("Close monitor");
+    btnQuit->setStyleSheet(Armistice::studioCommandCss(colors.first));
     btnQuit->setCursor(Qt::PointingHandCursor);
     connect(btnQuit, &QPushButton::clicked, this, &QMainWindow::close);
     lay->addWidget(btnQuit);
