@@ -2,6 +2,12 @@
 
 PANOPTICON is a portable Windows dashboard for seeing what your computer is doing at a glance. Watch CPU load and its recent history, see how much memory is in use, check free space across your drives, and see which processes are using the most CPU. The same window shows network activity and NVIDIA GPU readings when available.
 
+[Watch Panopticon in action](https://ostella.design/applications/panopticon/)
+
+![Panopticon showing processor history, memory, graphics, network activity and storage volumes](docs/panopticon.png)
+
+*The computer name and process list are hidden in this screenshot and the video.*
+
 ## Running PANOPTICON
 
 [Download PANOPTICON for Windows x64](https://github.com/OstellaDesign/panopticon/releases/download/v0.1.8/panopticon.exe). Save the EXE to a writable folder and open it. Press **1** or choose **Invoke Steward** on the launcher to open the dashboard. Press **F11** for full screen or **?** for keyboard shortcuts.
