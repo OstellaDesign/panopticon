@@ -8,6 +8,7 @@
  * AUTHOR: Star Seeker
  */
 
+#include <QSet>
 #include "panopticon_window.h"
 #include "gpu_probe_controller.h"
 #include "sys_metrics.h"
@@ -547,6 +548,10 @@ void PanopticonWindow::setGraphicsCardVisible(bool visible) {
 }
 
 void PanopticonWindow::addStorageVolume(const QString& device) {
+    auto* host = new QWidget;
+    auto* column = new QVBoxLayout(host);
+    column->setContentsMargins(0, 0, 0, 10);
+    column->setSpacing(m_cardDisk->contentLayout()->spacing());
     auto* row = new QWidget;
     row->setStyleSheet("background: transparent; border: none;");
     auto* lay = new QHBoxLayout(row);
@@ -564,12 +569,11 @@ void PanopticonWindow::addStorageVolume(const QString& device) {
     lay->addWidget(lblDev);
     lay->addWidget(lblStat);
 
-    m_cardDisk->contentLayout()->addWidget(row);
+    column->addWidget(row);
     auto* bar = new ArmisticeValueBar;
-    m_cardDisk->contentLayout()->addWidget(bar);
-    m_cardDisk->contentLayout()->addSpacing(10);
-
-    m_diskRows.insert(device, { bar, lblStat });
+    column->addWidget(bar);
+    m_cardDisk->contentLayout()->addWidget(host);
+    m_diskRows.insert(device, { host, bar, lblStat });
 }
 
 // ── 1Hz tick ────────────────────────────────────────────────────────────
@@ -613,9 +617,11 @@ void PanopticonWindow::tick() {
 
     // Disks
     const auto disks = readDisks();
+    QSet<QString> attached;
     for (const auto& v : disks) {
+        attached.insert(v.device);
+        if (!m_diskRows.contains(v.device)) addStorageVolume(v.device);
         auto it = m_diskRows.find(v.device);
-        if (it == m_diskRows.end()) continue;
         it->bar->setValue(v.pct);
         it->lbl->setText(QString("%1 FREE / %2")
             .arg(bytesToHuman(double(v.free)))
@@ -623,6 +629,11 @@ void PanopticonWindow::tick() {
     }
 
     // Top processes (CPU%-sorted)
+    for (auto it = m_diskRows.begin(); it != m_diskRows.end(); ) {
+        if (attached.contains(it.key())) { ++it; continue; }
+        delete it->host;
+        it = m_diskRows.erase(it);
+    }
     if (m_procTable) {
         const auto procs = readTopProcesses(5);
         QList<QStringList> rows;

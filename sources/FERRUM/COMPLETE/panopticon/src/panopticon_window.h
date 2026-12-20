@@ -102,6 +102,7 @@ private:
     // Storage card
     Armistice::ArmisticeCard* m_cardDisk = nullptr;
     struct VolRow {
+        QWidget* host = nullptr;
         Armistice::ArmisticeValueBar* bar = nullptr;
         QLabel* lbl = nullptr;
     };
