@@ -1,4 +1,4 @@
-<a href="https://github.com/OstellaDesign/OstellaDesign/blob/main/gradus/custos.md"><img src="https://raw.githubusercontent.com/OstellaDesign/OstellaDesign/main/assets/gradus/custos.png" width="72" height="72" alt="CUSTOS · The Steward" align="right"></a>
+<a href="https://github.com/OstellaDesign/OstellaDesign/blob/main/gradus/custos.md"><img src="assets/panopticon.png" width="72" height="72" alt="Panopticon app icon" align="right"></a>
 
 # PANOPTICON
 
