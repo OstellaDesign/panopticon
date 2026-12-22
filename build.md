@@ -38,6 +38,17 @@ The EXTERNAL profile uses the bundled UI assets. The static build produces `buil
 
 PANOPTICON reads system counters through Windows. NVIDIA telemetry uses the driver's `nvidia-smi.exe` in the Windows system directory when present.
 
+## Windows CI checks
+
+GitHub Actions builds with x64 MSVC and the shared Qt 6.8.3 SDK with Qt SVG
+and Qt Image Formats, then runs every registered CTest test. The static
+Qt 6.12.1 procedure above covers the one-file release profile.
+
+To match CI locally, point `$qt` at the shared SDK, use `build/ci` throughout,
+set `-DPANOPTICON_STATIC=OFF` and omit `-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded`,
+along with the `JASPER_*` arguments.
+Add `$qt/bin` to `PATH` before running `ctest`.
+
 ## Desktop fonts and testing
 
 The executable includes Inter, Cinzel Bold and JetBrains Mono Regular. Their SIL Open Font License notices are in [the font directory](sources/FERRUM/CORE/resources/fonts). The Windows icon is embedded in the executable. Keep `ARMISTICE_QA_HOOKS=OFF` for distribution. Local developers can enable it for automated captures and interaction tests.
